@@ -2,40 +2,67 @@ import axios from "axios";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_BASE_URL,
-    withCredentials: true
+    withCredentials: true, // penting kalau refresh-token pakai cookie
 });
 
-// SET authorization default saat axios dibuat
-const token = localStorage.getItem("accessToken");
-if (token) {
-    api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-}
+/**
+ * REQUEST INTERCEPTOR
+ * Selalu ambil token TERBARU dari localStorage
+ */
+api.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem("accessToken");
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
 
-//jika expires refresh token
+/**
+ * RESPONSE INTERCEPTOR
+ * Auto refresh token kalau 401
+ */
 api.interceptors.response.use(
-    res => res,
-    async err => {
-        const originalReq = err.config;
+    (response) => response,
+    async (error) => {
+        const originalRequest = error.config;
 
-        if (err.response?.status === 401 && !originalReq._retry) {
-            originalReq._retry = true;
+        // jika token expired & belum retry
+        if (
+            error.response?.status === 401 &&
+            !originalRequest._retry
+        ) {
+            originalRequest._retry = true;
 
             try {
-                const refresh = await api.get('/refresh-token');
-                const newAccess = refresh.data.accessToken;
+                // hit refresh token
+                const refresh = await axios.get(
+                    `${import.meta.env.VITE_BASE_URL}/refresh-token`,
+                    { withCredentials: true }
+                );
 
-                localStorage.setItem('accessToken', newAccess);
-                api.defaults.headers.common["Authorization"] = `Bearer ${newAccess}`;
-                originalReq.headers["Authorization"] = `Bearer ${newAccess}`; // ← FIX TYPO
+                const newAccessToken = refresh.data.data;
 
-                return api(originalReq);
-            } catch (error) {
-                localStorage.removeItem('accessToken');
-                window.location.href = '/login';
+                // simpan token baru
+                localStorage.setItem("accessToken", newAccessToken);
+
+                // set ulang header
+                api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+                originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+
+                // retry request lama
+                return api(originalRequest);
+            } catch (refreshError) {
+                console.error("REFRESH TOKEN FAILED");
+
+                localStorage.removeItem("accessToken");
+                window.location.href = "/login";
             }
         }
 
-        return Promise.reject(err);
+        return Promise.reject(error);
     }
 );
 

@@ -5,6 +5,10 @@ import Dashboard from "./pages/Dashboard";
 import GuestRoute from "./components/GuestRoute";
 import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
+import DashboardAdmin from "./pages/admin/DashboardAdmin";
+import Roles from "./pages/admin/Roles";
+import Permissions from "./pages/admin/Permissions";
+import Users from "./pages/admin/Users";
 
 function App() {
   return (
@@ -41,6 +45,38 @@ function App() {
             <GuestRoute>
               <VerifyEmail />
             </GuestRoute>
+          }
+        />
+        <Route
+          path="/dashboard-superadmin"
+          element={
+            <ProtectedRoute>
+              <DashboardAdmin />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/role"
+          element={
+            <ProtectedRoute>
+              <Roles />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/permissions"
+          element={
+            <ProtectedRoute>
+              <Permissions />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute>
+              <Users />
+            </ProtectedRoute>
           }
         />
       </Routes>
