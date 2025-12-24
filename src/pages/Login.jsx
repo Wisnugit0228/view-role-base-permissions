@@ -22,13 +22,17 @@ export default function Login() {
       // SET HEADER AGAR SEMUA REQUEST OTOMATIS PAKAI TOKEN
       api.defaults.headers.common["Authorization"] = `Bearer ${res.data.data.accessToken}`;
 
-      const me = await api.get("/myusers");
+      const me = await api.get("/myusers", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+      });
 
       const roles = me.data.data.roles.map((r) => r.name);
-      console.log(roles.includes("super admin"));
+      const roleName = me.data.data.roles[0].name;
+      localStorage.setItem("role", roleName);
 
       if (roles.includes("super admin")) {
-        console.log("masuk super admin");
         navigate("/dashboard-superadmin");
       } else if (roles.includes("user")) {
         navigate("/dashboard");
@@ -99,6 +103,9 @@ export default function Login() {
 
               <a href="/register" className="btn btn-link w-100 mt-2">
                 Register
+              </a>
+              <a href="/forget-password" className="btn btn-link w-100">
+                Forget Password
               </a>
             </form>
           </Card.Body>

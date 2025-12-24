@@ -22,6 +22,7 @@ export default function LogoutButton() {
       await api.delete("/Logout");
 
       localStorage.removeItem("accessToken");
+      localStorage.removeItem("role");
 
       await Swal.fire({
         icon: "success",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { Table, Badge, Button, Alert } from "react-bootstrap";
 import api from "../../api/axios";
 import Swal from "sweetalert2";
@@ -53,6 +53,7 @@ export default function UserTable({ users, setUsers }) {
             <th>#</th>
             <th>Name</th>
             <th>Email</th>
+            <th>Status</th>
             <th>Role</th>
             <th width="200">Actions</th>
           </tr>
@@ -64,8 +65,13 @@ export default function UserTable({ users, setUsers }) {
             return (
               <tr key={user.email}>
                 <td>{index + 1}</td>
-                <td className="fw-bold text-capitalize">{user.profile?.name || user.email}</td>
+                <td className="fw-bold text-capitalize">{user.profile.name || user.email}</td>
                 <td>{user.email}</td>
+                <td>
+                  <Badge bg={user.status === "active" ? "success" : "warning"} text="light">
+                    {user.status}
+                  </Badge>
+                </td>
                 <td>
                   {user.roles.length > 0
                     ? user.roles.map((role) => (

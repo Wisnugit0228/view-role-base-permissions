@@ -46,7 +46,7 @@ api.interceptors.response.use(
                 const newAccessToken = refresh.data.data;
 
                 // simpan token baru
-                localStorage.setItem("accessToken", newAccessToken);
+                localStorage.setItem("accessToken", newAccessToken.accessToken);
 
                 // set ulang header
                 api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
